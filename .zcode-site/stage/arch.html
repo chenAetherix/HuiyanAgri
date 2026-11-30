@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模型架构 · 慧眼识农</title>
+<meta name="description" content="慧眼识农提供农作物病虫害和棉田杂草的在线图片识别，公开模型评测、技术架构和复现资料。">
+<link rel="icon" type="image/png" href="assets/fieldmark.png">
+<link rel="stylesheet" href="assets/site.css?v=3">
+</head>
+<body>
+<a class="skip-link" href="#main">跳转到正文</a>
+<header><div class="topline"><div class="wrap topbar">
+<a class="brand" href="index.html"><img src="assets/fieldmark.png" width="34" height="34" alt=""><span><b>慧眼识农</b><small>HUIYAN AGRI</small></span></a>
+<nav aria-label="网站导航"><a href="index.html">首页</a><a href="demo.html">在线识别</a><a href="results.html">实验结果</a><a href="figs.html">实验图表</a><a href="arch.html" aria-current="page">模型架构</a><a href="testvis.html">检出示例</a><a href="tables.html">数据表</a><a href="crossdomain.html">跨域评测</a><a href="repro.html">训练与复现</a></nav>
+</div></div></header>
+<main id="main">
+<section class="wrap" id="arch">
+<h1>模型架构</h1>
+<p class="sub-cap">两套模型分别完成病虫害和杂草检测。下图按各自的训练配置展示主干、特征融合和检测头。</p>
+<div class="grid2">
+<figure class="panel"><h2>病虫害 · PP-YOLOE+_S</h2><a href="assets/charts/architecture-pest.webp" aria-label="查看病虫害模型架构大图"><img loading="lazy" src="assets/charts/architecture-pest.webp" alt="640 像素输入，依次经 CSPResNet、CustomCSPPAN 和 PPYOLOEHead 进行 14 类检测"></a><figcaption>输入 640 × 640，模型规格 7.93 M 参数。</figcaption></figure>
+<figure class="panel"><h2>棉田杂草 · PP-PicoDet-L</h2><a href="assets/charts/architecture-weed.webp" aria-label="查看杂草模型架构大图"><img loading="lazy" src="assets/charts/architecture-weed.webp" alt="640 像素输入，依次经 PP-LCNet、LCPAN 和 PicoHeadV2 进行 12 类检测"></a><figcaption>输入 640 × 640，模型规格 5.81 M 参数。</figcaption></figure>
+</div>
+<h3>结构说明</h3>
+<ul class="pts">
+<li><b>CSPRepResNet + ET-Head（病虫）</b>：任务对齐分配 + DFL 分布回归，验证集置信度校准 ECE 为 0.0546，阈值选择可参考实验图表。</li>
+<li><b>PPLCNet×2.0 + LCPAN + PicoHeadV2（杂草）</b>：使用深度可分离卷积与共享检测头，CPU 纯前向基准 45.6 ms/图。</li>
+<li><b>共同训练设置</b>：两条模型链路采用相同类型的损失项与 TAL 分配策略；具体参数见训练配置。</li>
+</ul>
+</section>
+<nav class="page-steps" aria-label="章节切换"><a href="figs.html">← 实验图表</a><a href="demo.html">在线识别 →</a></nav>
+</main>
+<footer>
+<div class="wrap">
+<p><b>慧眼识农</b> · 农作物病虫害与棉田杂草识别</p>
+<p><a href="https://github.com/chenAetherix/HuiyanAgri">项目源码</a> · <a href="https://github.com/chenAetherix/HuiyanAgri/releases/latest">安卓 App 与模型</a> · <a href="repro.html">训练与复现</a></p>
+<p>代码以 MIT 许可发布 · 数据集与框架致谢见训练与复现页</p>
+</div>
+</footer>
+</body>
+</html>

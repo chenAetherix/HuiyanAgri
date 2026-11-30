@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据表 · 慧眼识农</title>
+<meta name="description" content="慧眼识农提供农作物病虫害和棉田杂草的在线图片识别，公开模型评测、技术架构和复现资料。">
+<link rel="icon" type="image/png" href="assets/fieldmark.png">
+<link rel="stylesheet" href="assets/site.css?v=3">
+</head>
+<body>
+<a class="skip-link" href="#main">跳转到正文</a>
+<header><div class="topline"><div class="wrap topbar">
+<a class="brand" href="index.html"><img src="assets/fieldmark.png" width="34" height="34" alt=""><span><b>慧眼识农</b><small>HUIYAN AGRI</small></span></a>
+<nav aria-label="网站导航"><a href="index.html">首页</a><a href="demo.html">在线识别</a><a href="results.html">实验结果</a><a href="figs.html">实验图表</a><a href="arch.html">模型架构</a><a href="testvis.html">检出示例</a><a href="tables.html" aria-current="page">数据表</a><a href="crossdomain.html">跨域评测</a><a href="repro.html">训练与复现</a></nav>
+</div></div></header>
+<main id="main">
+<section class="wrap" id="tables">
+<h1>论文式数据表格</h1>
+<p class="sub-cap">按农业检测论文通行的表格体系组织（完整 9 张表可<a href="assets/慧眼识农_论文式数据表格集.docx">下载 Word 数据表</a>）。</p>
+<p class="table-hint">表格可左右滑动查看完整数据 →</p>
+<h3>表 A　本项目使用的数据集</h3>
+<table>
+<tr><th>数据集</th><th>年份</th><th>任务</th><th>类别数</th><th>样本量</th><th>本项目角色</th></tr>
+<tr><td>PlantDoc</td><td>2020</td><td>检测</td><td>13*</td><td>2,598 图</td><td>病虫训练/评估（田间病害）</td></tr>
+<tr><td>IP102</td><td>2019</td><td>分类 &amp; 检测</td><td>102</td><td>75,000 图</td><td>病虫训练/评估（害虫特写）</td></tr>
+<tr><td>PlantVillage</td><td>2015</td><td>分类</td><td>38</td><td>54,306 图</td><td>病虫弱类补充（仅训练集）</td></tr>
+<tr><td>CottonWeedDet12</td><td>2023</td><td>检测</td><td>12</td><td>5,648 图 / 9,370 框</td><td>杂草引擎全部数据</td></tr>
+<tr><td>CWFID</td><td>2014</td><td>分割/检测</td><td>2</td><td>60 图 / 494 条标注</td><td>杂草引擎跨域泛化评测</td></tr>
+</table>
+<h3>表 B　本工作各模型对比（口径见表注）</h3>
+<table>
+<tr><th>模型</th><th>任务</th><th>Params(M)</th><th>GFLOPs</th><th>mAP@0.5</th><th>mAP@0.5:0.95</th><th>APs / APm / APl</th></tr>
+<tr class="hl"><td>PP-YOLOE+_S-640</td><td>病虫</td><td>7.93</td><td>24.4</td><td>0.648</td><td>0.427</td><td>0.000 / 0.273 / 0.444</td></tr>
+<tr><td>S-640 · QAT INT8</td><td>病虫</td><td>7.93</td><td>—</td><td>0.639</td><td>0.416</td><td>—</td></tr>
+<tr><td>PP-YOLOE+_M-640</td><td>病虫</td><td>23.5</td><td>—</td><td>0.642*</td><td>0.426*</td><td>—</td></tr>
+<tr><td>PicoDet-L（前代）</td><td>病虫</td><td>5.79</td><td>—</td><td>0.616</td><td>0.377</td><td>0.000 / 0.242 / 0.393</td></tr>
+<tr><td>PP-PicoDet-L-640（分层）</td><td>杂草</td><td>5.81</td><td>17.3</td><td><b>0.9156</b></td><td>0.8382</td><td>0.155 / 0.472 / 0.902</td></tr>
+<tr><td>PicoDet-L · PTQ</td><td>杂草</td><td>5.81</td><td>—</td><td>0.209†</td><td>0.149†</td><td>—</td></tr>
+</table>
+<p class="sub-cap">病虫 S、QAT 与前代为 val 部署链路；test 658 图的 S 为 0.6480 / 0.4192。* M 档为训练链路 val 口径；†PTQ 为随机口径相对对照（含训练重叠，绝对值不作成绩）；病虫 APs=0.000 为历史 val 记录；杂草 APs/m/l 本次按 640×640 面积分段复算（GT 数 30 / 294 / 1,173）。未测项以“—”标注，不以估算值填充。</p>
+<h3>表 C　模型配置与量化对照（口径见表注）</h3>
+<table>
+<tr><th>配置</th><th>Params(M)</th><th>mAP@0.5</th><th>mAP@0.5:0.95</th><th>相对基线</th><th>结论</th></tr>
+<tr><td>PicoDet-L（前代基线）</td><td>5.79</td><td>0.604</td><td>0.369</td><td>—</td><td>前代基线</td></tr>
+<tr><td>换用 PP-YOLOE+_S</td><td>7.93</td><td>0.639</td><td>0.421</td><td>+3.5 / +5.2 点</td><td>训练设置不同，非受控结构消融</td></tr>
+<tr><td>+ 容量 ×3 → PP-YOLOE+_M</td><td>23.5</td><td>0.642</td><td>0.426</td><td>+0.3 / +0.5 点</td><td>本次增益较小，非受控容量对照</td></tr>
+<tr><td>+ QAT INT8（相对 S 部署链路）</td><td>7.93</td><td>0.639</td><td>0.416</td><td>−0.90 / −1.07 点</td><td>体积 −74%，近无损</td></tr>
+<tr><td>杂草 PTQ INT8（对照）</td><td>5.81</td><td>0.209</td><td>0.149</td><td>−75.6 / −75.1 点</td><td>旧随机划分相对对照；同图结果见表 E</td></tr>
+</table>
+<p class="sub-cap">前 3 行为病虫 val 训练链路；S/M 设置不同，观察差值不能证明容量饱和。QAT 为病虫 val 部署链路，相对未四舍五入的 FP32 下降 0.90 / 1.07 点；杂草 PTQ 为旧随机划分相对对照。</p>
+<h3>表 D　杂草分层 test 固定阈值结果（IoU = 0.50）</h3>
+<table>
+<tr><th>置信度阈值</th><th>TP / FP / FN</th><th>Precision</th><th>Recall</th><th>F1</th></tr>
+<tr><td>0.35</td><td>1,397 / 315 / 100</td><td>0.816</td><td>0.933</td><td>0.871</td></tr>
+<tr><td>0.50</td><td>1,355 / 159 / 142</td><td>0.895</td><td>0.905</td><td>0.900</td></tr>
+</table>
+<p class="sub-cap">853 图、1,497 个 GT；这里是固定阈值操作点，mAP 为跨阈值曲线积分。</p>
+<h3>表 E　杂草 FP32 与 PTQ 同图配对结果</h3>
+<table>
+<tr><th>模型</th><th>图 / GT</th><th>mAP@0.50</th><th>mAP@0.50:0.95</th><th>口径</th></tr>
+<tr><td>FP32</td><td>133 / 235</td><td>0.9271</td><td>0.8293</td><td>分层 test 与旧随机 test 的交集</td></tr>
+<tr><td>PTQ INT8</td><td>133 / 235</td><td>0.2276</td><td>0.1693</td><td>同图；与训练及验证图片互斥</td></tr>
+</table>
+<p class="sub-cap">同一批 133 图上，PTQ 相对 FP32 下降 69.95 / 66.00 点；子集结果不替代 853 图的分层 test 主成绩。</p>
+</section>
+<nav class="page-steps" aria-label="章节切换"><a href="testvis.html">← 检出示例</a><a href="crossdomain.html">跨域评测 →</a></nav>
+</main>
+<footer>
+<div class="wrap">
+<p><b>慧眼识农</b> · 农作物病虫害与棉田杂草识别</p>
+<p><a href="https://github.com/chenAetherix/HuiyanAgri">项目源码</a> · <a href="https://github.com/chenAetherix/HuiyanAgri/releases/latest">安卓 App 与模型</a> · <a href="repro.html">训练与复现</a></p>
+<p>代码以 MIT 许可发布 · 数据集与框架致谢见训练与复现页</p>
+</div>
+</footer>
+</body>
+</html>

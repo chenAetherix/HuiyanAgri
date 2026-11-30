@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>训练与复现 · 慧眼识农</title>
+<meta name="description" content="慧眼识农提供农作物病虫害和棉田杂草的在线图片识别，公开模型评测、技术架构和复现资料。">
+<link rel="icon" type="image/png" href="assets/fieldmark.png">
+<link rel="stylesheet" href="assets/site.css?v=3">
+</head>
+<body>
+<a class="skip-link" href="#main">跳转到正文</a>
+<header><div class="topline"><div class="wrap topbar">
+<a class="brand" href="index.html"><img src="assets/fieldmark.png" width="34" height="34" alt=""><span><b>慧眼识农</b><small>HUIYAN AGRI</small></span></a>
+<nav aria-label="网站导航"><a href="index.html">首页</a><a href="demo.html">在线识别</a><a href="results.html">实验结果</a><a href="figs.html">实验图表</a><a href="arch.html">模型架构</a><a href="testvis.html">检出示例</a><a href="tables.html">数据表</a><a href="crossdomain.html">跨域评测</a><a href="repro.html" aria-current="page">训练与复现</a></nav>
+</div></div></header>
+<main id="main">
+<section class="wrap" id="repro">
+<h1>训练与复现</h1>
+<ul class="pts">
+<li>框架：PaddleDetection 2.9 + PaddlePaddle 2.6.2（单卡 RTX 3090）；训练配置全部在 <code>configs/</code>，自包含可直接训练。</li>
+<li>数据管线：VIA→COCO 转换（9,370 框强校验）→ 弱类过采样（16.9:1→5.3:1）→ 640 预缩缓存（GPU 利用率 9%→21 img/s），脚本在 <code>scripts/data_preparation/</code>。</li>
+<li>评测链路：COCOeval + 逐类/分层/校准/误报全套，脚本在 <code>scripts/eval/</code>；训练日志在 <code>docs/logs/</code>（实验图表页的数据源）。</li>
+<li>量化：病虫 QAT 配置 <code>configs/ppyoloe_plus_crn_s_qat_agripest.yml</code>（体积 −74%；mAP50 −0.90 点 / mAP50:95 −1.07 点）；杂草 PTQ 崩坏实证见 <code>docs/评测结果汇总.md</code>。</li>
+</ul>
+<h3>补充观察</h3>
+<ul class="pts">
+<li>病虫 val 训练记录：S 较前代 +3.5 / +5.2 点，M 较 S +0.3 / +0.5 点；训练设置不同，不据此单独归因于骨干或容量。</li>
+<li>空图负样本增强：健康叶误报 1.8 → 0.5 个/图。</li>
+<li>置信度校准 ECE 0.0546（N=235,889），≥0.80 档精确率 0.958。</li>
+<li>量化记录：病虫 QAT 的 mAP50 / mAP50:95 分别下降 0.90 / 1.07 点；杂草 PTQ 同图配对下降 69.95 / 66.00 点。两种任务不推导统一量化规则。</li>
+</ul>
+
+<h3>数据与框架</h3>
+<p class="sub-cap">数据集：PlantDoc、IP102、PlantVillage、CottonWeedDet12（CC BY-NC 4.0）及跨域评测使用的 CWFID。训练与部署使用 PaddleDetection、PaddleSlim 和 Paddle-Lite。安卓端农事问答使用智谱 GLM。</p>
+</section>
+<nav class="page-steps" aria-label="章节切换"><a href="crossdomain.html">← 跨域评测</a><a href="index.html">首页 →</a></nav>
+</main>
+<footer>
+<div class="wrap">
+<p><b>慧眼识农</b> · 农作物病虫害与棉田杂草识别</p>
+<p><a href="https://github.com/chenAetherix/HuiyanAgri">项目源码</a> · <a href="https://github.com/chenAetherix/HuiyanAgri/releases/latest">安卓 App 与模型</a> · <a href="repro.html">训练与复现</a></p>
+<p>代码以 MIT 许可发布 · 数据集与框架致谢见训练与复现页</p>
+</div>
+</footer>
+</body>
+</html>

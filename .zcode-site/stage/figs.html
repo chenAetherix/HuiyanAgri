@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实验图表 · 慧眼识农</title>
+<meta name="description" content="慧眼识农提供农作物病虫害和棉田杂草的在线图片识别，公开模型评测、技术架构和复现资料。">
+<link rel="icon" type="image/png" href="assets/fieldmark.png">
+<link rel="stylesheet" href="assets/site.css?v=3">
+</head>
+<body>
+<a class="skip-link" href="#main">跳转到正文</a>
+<header><div class="topline"><div class="wrap topbar">
+<a class="brand" href="index.html"><img src="assets/fieldmark.png" width="34" height="34" alt=""><span><b>慧眼识农</b><small>HUIYAN AGRI</small></span></a>
+<nav aria-label="网站导航"><a href="index.html">首页</a><a href="demo.html">在线识别</a><a href="results.html">实验结果</a><a href="figs.html" aria-current="page">实验图表</a><a href="arch.html">模型架构</a><a href="testvis.html">检出示例</a><a href="tables.html">数据表</a><a href="crossdomain.html">跨域评测</a><a href="repro.html">训练与复现</a></nav>
+</div></div></header>
+<main id="main">
+<section class="wrap" id="figs">
+<h1>实验图表</h1>
+<p class="sub-cap">按训练日志和评测记录绘制。点击图表查看大图。</p>
+<nav class="fig-jump" aria-label="图表目录">
+<a href="#training">训练曲线</a>
+<a href="#quantization">FP32 与 INT8 量化对照</a>
+<a href="#pest-ap">病虫害逐类精度</a>
+<a href="#weed-ap">棉田杂草逐类精度</a>
+<a href="#capacity">模型容量对照</a>
+<a href="#threshold">置信度阈值与精确率、召回率</a>
+<a href="#efficiency">精度与 CPU 延迟</a>
+</nav>
+<div class="fig-list">
+<figure class="figure-card" id="training"><figcaption><h2>训练曲线</h2><p>按日志绘制历次验证后的累计最佳值。病虫 S 和 M 分别训练 100 和 300 轮，杂草模型第 110 轮首次达到 0.845。</p></figcaption><a href="assets/charts/training.webp" aria-label="查看大图：训练曲线"><img loading="lazy" src="assets/charts/training.webp" alt="训练曲线图"></a></figure>
+<figure class="figure-card" id="quantization"><figcaption><h2>FP32 与 INT8 量化对照</h2><p>病虫 QAT 体积缩小 74%，两项 mAP 分别下降 0.90 和 1.07 个百分点。杂草 PTQ 采用同一批 133 张图的配对结果，下降 69.95 和 66.00 个百分点。</p></figcaption><a href="assets/charts/quantization.webp" aria-label="查看大图：FP32 与 INT8 量化对照"><img loading="lazy" src="assets/charts/quantization.webp" alt="FP32 与 INT8 量化对照图"></a></figure>
+<figure class="figure-card" id="pest-ap"><figcaption><h2>病虫害逐类精度</h2><p>14 类按验证集 AP@0.50 排序。测试集有 658 张，其中 52 张与训练集近重复（pHash≤4）。</p></figcaption><a href="assets/charts/pest-ap.webp" aria-label="查看大图：病虫害逐类精度"><img loading="lazy" src="assets/charts/pest-ap.webp" alt="病虫害逐类精度图"></a></figure>
+<figure class="figure-card" id="weed-ap"><figcaption><h2>棉田杂草逐类精度</h2><p>分层测试集 853 张，12 类 AP@0.50 为 0.856～0.979，整体 mAP@0.50 为 0.9156。</p></figcaption><a href="assets/charts/weed-ap.webp" aria-label="查看大图：棉田杂草逐类精度"><img loading="lazy" src="assets/charts/weed-ap.webp" alt="棉田杂草逐类精度图"></a></figure>
+<figure class="figure-card" id="capacity"><figcaption><h2>模型容量对照</h2><p>三组记录采用验证集训练链路。M 较 S 提升 0.3 / 0.5 个百分点，训练设置有差异。</p></figcaption><a href="assets/charts/capacity.webp" aria-label="查看大图：模型容量对照"><img loading="lazy" src="assets/charts/capacity.webp" alt="模型容量对照图"></a></figure>
+<figure class="figure-card" id="threshold"><figcaption><h2>置信度阈值与精确率、召回率</h2><p>病虫验证集逐框匹配。默认阈值 0.35 时，精确率 0.678，召回率 0.832。</p></figcaption><a href="assets/charts/threshold.webp" aria-label="查看大图：置信度阈值与精确率、召回率"><img loading="lazy" src="assets/charts/threshold.webp" alt="置信度阈值与精确率、召回率图"></a></figure>
+<figure class="figure-card" id="efficiency"><figcaption><h2>精度与 CPU 延迟</h2><p>空方块为包含前后处理的 214 ms，实心圆为纯前向基准。标记面积随参数量变化，精度口径标在各点旁。</p></figcaption><a href="assets/charts/efficiency.webp" aria-label="查看大图：精度与 CPU 延迟"><img loading="lazy" src="assets/charts/efficiency.webp" alt="精度与 CPU 延迟图"></a></figure>
+</div>
+</section>
+<nav class="page-steps" aria-label="章节切换"><a href="results.html">← 实验结果</a><a href="arch.html">模型架构 →</a></nav>
+</main>
+<footer>
+<div class="wrap">
+<p><b>慧眼识农</b> · 农作物病虫害与棉田杂草识别</p>
+<p><a href="https://github.com/chenAetherix/HuiyanAgri">项目源码</a> · <a href="https://github.com/chenAetherix/HuiyanAgri/releases/latest">安卓 App 与模型</a> · <a href="repro.html">训练与复现</a></p>
+<p>代码以 MIT 许可发布 · 数据集与框架致谢见训练与复现页</p>
+</div>
+</footer>
+</body>
+</html>

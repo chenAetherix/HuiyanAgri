@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跨域评测 · 慧眼识农</title>
+<meta name="description" content="慧眼识农提供农作物病虫害和棉田杂草的在线图片识别，公开模型评测、技术架构和复现资料。">
+<link rel="icon" type="image/png" href="assets/fieldmark.png">
+<link rel="stylesheet" href="assets/site.css?v=3">
+</head>
+<body>
+<a class="skip-link" href="#main">跳转到正文</a>
+<header><div class="topline"><div class="wrap topbar">
+<a class="brand" href="index.html"><img src="assets/fieldmark.png" width="34" height="34" alt=""><span><b>慧眼识农</b><small>HUIYAN AGRI</small></span></a>
+<nav aria-label="网站导航"><a href="index.html">首页</a><a href="demo.html">在线识别</a><a href="results.html">实验结果</a><a href="figs.html">实验图表</a><a href="arch.html">模型架构</a><a href="testvis.html">检出示例</a><a href="tables.html">数据表</a><a href="crossdomain.html" aria-current="page">跨域评测</a><a href="repro.html">训练与复现</a></nav>
+</div></div></header>
+<main id="main">
+<section class="wrap" id="crossdomain">
+<h1>跨数据集泛化（CWFID）</h1>
+<p class="sub-cap">参照相关论文评测惯例：杂草引擎零样本迁移至完全异域的 CWFID（Haug &amp; Ostermann, ECCV 2014 CVinA Workshop；胡萝卜田 60 图，494 条标注 = 332 杂草 + 162 作物，其中 2 条杂草单点无效、按 FN 计）。</p>
+<div class="grid2">
+<figure class="panel"><a href="assets/cwfid_001.jpg"><img loading="lazy" src="assets/cwfid_001.jpg" alt="CWFID 胡萝卜田检测样片，带预测框与真实标注框"></a><figcaption>CWFID 样片 · 红框为模型检出，白框为 CWFID 逐株标注。</figcaption></figure>
+<figure class="panel"><h2>棉田模型的域内表现</h2><a href="assets/charts/weed-ap.webp"><img loading="lazy" src="assets/charts/weed-ap.webp" alt="CottonWeedDet12 分层测试集的 12 类 AP，整体 mAP@0.50 为 0.9156"></a><figcaption>CottonWeedDet12 分层测试集 853 张，mAP@0.50 为 0.9156。</figcaption></figure>
+</div>
+<table>
+<tr><th>指标</th><th>数值</th><th>说明</th></tr>
+<tr><td>检出框 @0.35</td><td>187</td><td>零样本推理</td></tr>
+<tr><td>TP / FP / FN</td><td>100 / 87 / 232</td><td>IoU≥0.30 贪心匹配；332 GT 含 2 个单点必然漏检</td></tr>
+<tr><td>Precision / Recall / F1</td><td><b>0.535 / 0.301 / 0.385</b></td><td>跨域口径（Recall 分母 332；有效 330 株时为 0.303）</td></tr>
+<tr><td>与作物框重叠的检出</td><td>20</td><td>其中 4 个也正确匹配杂草（已计入 TP）</td></tr>
+<tr><td>实际作物误检</td><td>16</td><td>20 − 4，净作物误检</td></tr>
+</table>
+<p class="sub-cap">域内 mAP50 0.9156 与跨域 F1 0.385 的指标及匹配阈值不同，不可直接相减。胡萝卜田与棉田场景、逐株与群体标注、类别体系均不同，可能影响跨域结果。</p>
+</section>
+<nav class="page-steps" aria-label="章节切换"><a href="tables.html">← 数据表</a><a href="repro.html">训练与复现 →</a></nav>
+</main>
+<footer>
+<div class="wrap">
+<p><b>慧眼识农</b> · 农作物病虫害与棉田杂草识别</p>
+<p><a href="https://github.com/chenAetherix/HuiyanAgri">项目源码</a> · <a href="https://github.com/chenAetherix/HuiyanAgri/releases/latest">安卓 App 与模型</a> · <a href="repro.html">训练与复现</a></p>
+<p>代码以 MIT 许可发布 · 数据集与框架致谢见训练与复现页</p>
+</div>
+</footer>
+</body>
+</html>

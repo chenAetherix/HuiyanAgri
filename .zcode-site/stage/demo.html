@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>在线识别 · 慧眼识农</title>
+<meta name="description" content="慧眼识农提供农作物病虫害和棉田杂草的在线图片识别，公开模型评测、技术架构和复现资料。">
+<link rel="icon" type="image/png" href="assets/fieldmark.png">
+<link rel="stylesheet" href="assets/site.css?v=3">
+</head>
+<body>
+<a class="skip-link" href="#main">跳转到正文</a>
+<header><div class="topline"><div class="wrap topbar">
+<a class="brand" href="index.html"><img src="assets/fieldmark.png" width="34" height="34" alt=""><span><b>慧眼识农</b><small>HUIYAN AGRI</small></span></a>
+<nav aria-label="网站导航"><a href="index.html">首页</a><a href="demo.html" aria-current="page">在线识别</a><a href="results.html">实验结果</a><a href="figs.html">实验图表</a><a href="arch.html">模型架构</a><a href="testvis.html">检出示例</a><a href="tables.html">数据表</a><a href="crossdomain.html">跨域评测</a><a href="repro.html">训练与复现</a></nav>
+</div></div></header>
+<main id="main">
+<section class="wrap" id="demo">
+<h1>田间图片在线识别</h1>
+<p class="sub-cap">选择识别模式并上传田间照片，或点选下方样例。结果图会标出目标位置、类别和置信度。</p>
+<div class="demo-tools">
+<label>识别模式<select id="demo-engine"><option value="detect_unified">双引擎</option><option value="detect_pest">病虫害</option><option value="detect_weed">棉田杂草</option></select></label>
+<label>上传图片<input id="demo-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<label>置信度阈值 <output id="demo-threshold-value">0.35</output><input id="demo-threshold" type="range" min="0.20" max="0.80" value="0.35" step="0.05"></label>
+<button id="demo-start" type="button" disabled>开始识别 →</button>
+</div>
+<h3 class="demo-sample-heading" id="demo-sample-heading">样例图片</h3>
+<div class="demo-samples" role="group" aria-labelledby="demo-sample-heading">
+<button type="button" data-sample="tomato-mold" data-engine="detect_pest" disabled><img src="assets/demo-samples/tomato-mold-thumb.jpg" alt="">番茄叶霉</button>
+<button type="button" data-sample="insect" data-engine="detect_pest" disabled><img src="assets/demo-samples/insect-thumb.jpg" alt="">害虫特写</button>
+<button type="button" data-sample="cotton-weed-a" data-engine="detect_weed" disabled><img src="assets/demo-samples/cotton-weed-a-thumb.jpg" alt="">棉田杂草 A</button>
+<button type="button" data-sample="cotton-weed-b" data-engine="detect_weed" disabled><img src="assets/demo-samples/cotton-weed-b-thumb.jpg" alt="">棉田杂草 B</button>
+</div>
+<p class="demo-status" id="demo-status" role="status" aria-live="polite">正在检查模型服务…</p>
+<div class="demo-view">
+<div><h3>原始图片</h3><div class="demo-frame"><p id="demo-original-empty">选择上方样例，或上传你的图片</p><img id="demo-original" alt="待识别的原始图片" hidden></div></div>
+<div><h3>模型输出</h3><div class="demo-frame"><p id="demo-result-empty">识别完成后在这里显示检测结果</p><img id="demo-result" alt="模型标注的检测结果" hidden></div></div>
+</div>
+<p class="sub-cap" style="margin-top:14px">支持 JPG、PNG、WebP，单张不超过 15 MB。</p>
+<p class="sub-cap"><a href="https://github.com/chenAetherix/HuiyanAgri/releases/latest">下载安卓 App</a>，在手机上离线识别。</p>
+</section>
+<nav class="page-steps" aria-label="章节切换"><a href="arch.html">← 模型架构</a><a href="testvis.html">检出示例 →</a></nav>
+</main>
+<footer>
+<div class="wrap">
+<p><b>慧眼识农</b> · 农作物病虫害与棉田杂草识别</p>
+<p><a href="https://github.com/chenAetherix/HuiyanAgri">项目源码</a> · <a href="https://github.com/chenAetherix/HuiyanAgri/releases/latest">安卓 App 与模型</a> · <a href="repro.html">训练与复现</a></p>
+<p>代码以 MIT 许可发布 · 数据集与框架致谢见训练与复现页</p>
+</div>
+</footer>
+<script src="assets/demo.js"></script>
+</body>
+</html>

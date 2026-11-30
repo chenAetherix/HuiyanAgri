@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>检出示例 · 慧眼识农</title>
+<meta name="description" content="慧眼识农提供农作物病虫害和棉田杂草的在线图片识别，公开模型评测、技术架构和复现资料。">
+<link rel="icon" type="image/png" href="assets/fieldmark.png">
+<link rel="stylesheet" href="assets/site.css?v=3">
+</head>
+<body>
+<a class="skip-link" href="#main">跳转到正文</a>
+<header><div class="topline"><div class="wrap topbar">
+<a class="brand" href="index.html"><img src="assets/fieldmark.png" width="34" height="34" alt=""><span><b>慧眼识农</b><small>HUIYAN AGRI</small></span></a>
+<nav aria-label="网站导航"><a href="index.html">首页</a><a href="demo.html">在线识别</a><a href="results.html">实验结果</a><a href="figs.html">实验图表</a><a href="arch.html">模型架构</a><a href="testvis.html" aria-current="page">检出示例</a><a href="tables.html">数据表</a><a href="crossdomain.html">跨域评测</a><a href="repro.html">训练与复现</a></nav>
+</div></div></header>
+<main id="main">
+<section class="wrap" id="testvis">
+<h1>测试集检出示例（10 张）</h1>
+<p class="sub-cap">检测框和置信度由模型生成，阈值 0.35。点开图片可以查看原尺寸。</p>
+<h3>病虫害 · 6 张</h3>
+<div class="grid2 gallery">
+<figure><a href="assets/test_vis/pest_ip102__IP015000017.jpg"><img loading="lazy" src="assets/test_vis/preview/pest_ip102__IP015000017.webp" alt="IP102 害虫特写 · 病虫引擎的模型检测结果"></a><figcaption>IP102 害虫特写 · 病虫引擎</figcaption></figure>
+<figure><a href="assets/test_vis/pest_ip102__IP015000027.jpg"><img loading="lazy" src="assets/test_vis/preview/pest_ip102__IP015000027.webp" alt="IP102 害虫特写 · 病虫引擎的模型检测结果"></a><figcaption>IP102 害虫特写 · 病虫引擎</figcaption></figure>
+<figure><a href="assets/test_vis/pest_ip102__IP015000164.jpg"><img loading="lazy" src="assets/test_vis/preview/pest_ip102__IP015000164.webp" alt="IP102 害虫特写 · 病虫引擎的模型检测结果"></a><figcaption>IP102 害虫特写 · 病虫引擎</figcaption></figure>
+<figure><a href="assets/test_vis/pest_022.jpg"><img loading="lazy" src="assets/test_vis/preview/pest_022.webp" alt="PlantDoc 田间病害 · 病虫引擎的模型检测结果"></a><figcaption>PlantDoc 田间病害 · 病虫引擎</figcaption></figure>
+<figure><a href="assets/test_vis/pest_05-069f12.jpg"><img loading="lazy" src="assets/test_vis/preview/pest_05-069f12.webp" alt="PlantDoc 田间病害 · 病虫引擎的模型检测结果"></a><figcaption>PlantDoc 田间病害 · 病虫引擎</figcaption></figure>
+<figure><a href="assets/test_vis/pest_119B_Tom_Mold.jpg"><img loading="lazy" src="assets/test_vis/preview/pest_119B_Tom_Mold.webp" alt="PlantDoc 番茄叶霉 · 病虫引擎的模型检测结果"></a><figcaption>PlantDoc 番茄叶霉 · 病虫引擎</figcaption></figure>
+</div>
+<h3>棉田杂草 · 4 张</h3>
+<div class="grid2 gallery">
+<figure><a href="assets/test_vis/weed_20210712_iPhoneSE_YL_156.jpg"><img loading="lazy" src="assets/test_vis/preview/weed_20210712_iPhoneSE_YL_156.webp" alt="棉田杂草 · 杂草引擎的模型检测结果"></a><figcaption>棉田杂草 · 杂草引擎</figcaption></figure>
+<figure><a href="assets/test_vis/weed_20210813_iPhoneSE_YL_1308.jpg"><img loading="lazy" src="assets/test_vis/preview/weed_20210813_iPhoneSE_YL_1308.webp" alt="棉田杂草 · 杂草引擎的模型检测结果"></a><figcaption>棉田杂草 · 杂草引擎</figcaption></figure>
+<figure><a href="assets/test_vis/weed_20210827_NIKOND3300_YL_33.jpg"><img loading="lazy" src="assets/test_vis/preview/weed_20210827_NIKOND3300_YL_33.webp" alt="棉田杂草 · 杂草引擎的模型检测结果"></a><figcaption>棉田杂草 · 杂草引擎</figcaption></figure>
+<figure><a href="assets/test_vis/weed_20210903_iPhoneSE_YL_124.jpg"><img loading="lazy" src="assets/test_vis/preview/weed_20210903_iPhoneSE_YL_124.webp" alt="棉田杂草 · 杂草引擎的模型检测结果"></a><figcaption>棉田杂草 · 杂草引擎</figcaption></figure>
+</div>
+<p class="sub-cap">批量可视化脚本见仓库 scripts/eval/；同一套模型在测试集共 1,511 张（病虫 658 + 杂草分层 853）的检出结果可按需生成。</p>
+</section>
+<nav class="page-steps" aria-label="章节切换"><a href="demo.html">← 在线识别</a><a href="tables.html">数据表 →</a></nav>
+</main>
+<footer>
+<div class="wrap">
+<p><b>慧眼识农</b> · 农作物病虫害与棉田杂草识别</p>
+<p><a href="https://github.com/chenAetherix/HuiyanAgri">项目源码</a> · <a href="https://github.com/chenAetherix/HuiyanAgri/releases/latest">安卓 App 与模型</a> · <a href="repro.html">训练与复现</a></p>
+<p>代码以 MIT 许可发布 · 数据集与框架致谢见训练与复现页</p>
+</div>
+</footer>
+</body>
+</html>
