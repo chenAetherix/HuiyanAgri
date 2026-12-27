@@ -10,9 +10,9 @@ Dual-engine crop protection system: PP-YOLOE+_S (pest, 14 classes) + PP-PicoDet-
 |---|---|---|---|---|---|
 | PP-YOLOE+_CRN_S-640 | 病虫害（14 类） | 7.93 M | 30.3 MB | 0.648（val，部署链路） | 0.214 s/图（全链路） |
 | S-640 · INT8（QAT） | 病虫害（量化） | 7.93 M | 7.87 MB（−74%） | 0.639 | —（需 INT8 运行时） |
-| PP-PicoDet-L-640 | 棉田杂草（12 类） | 5.80 M | 22.5 MB | **0.9646**（test，随机划分） | 0.046 s/图 |
+| PP-PicoDet-L-640 | 棉田杂草（12 类） | 5.80 M | 22.5 MB | **0.9156**（test，分层划分） | 0.046 s/图 |
 
-> 口径说明：病虫为 val（1,324 图）导出部署链路 COCOeval；杂草为 test（848 图）导出部署链路，分层划分口径 0.9156；延迟为 MKLDNN、4 线程、640×640 实测。完整评测（逐类 AP、校准 ECE 0.0546、误报结构、消融与融合证伪）见 `docs/`。
+> 口径说明：病虫为 val（1,324 图）导出部署链路 COCOeval，mAP50:95 = 0.427；test 658 图同为 0.648，但该划分与原训练集有 52 张 pHash≤4 近重复（≤8 为 76 张），含轻度乐观偏差。杂草交付口径为**分层划分 test**（853 图，train/test 按类别分层且互斥）：mAP50 0.9156 / mAP50:95 0.8382；此前报的随机划分 0.9646 因与训练集约 540 张重叠（随机与分层为两套独立洗牌所致）已撤下，不作独立成绩。延迟为 MKLDNN、4 线程、640×640 实测。完整评测（逐类 AP、校准 ECE 0.0546、误报结构、消融与融合证伪）见 `docs/`。
 
 <p align="center">
   <img src="docs/images/architecture_pest_ppyoloe_s.png" width="49%" alt="pest engine"/>
@@ -39,7 +39,7 @@ HuiyanAgri/
 └── docs/                    # 模型介绍 / 评测汇总 / 公式手册 / 架构图
 ```
 
-> 模型权重与数据集不入库：权重见 Releases；数据集为第三方许可（见致谢）。
+> Web 部署权重与训练数据不入库：Web 权重见 Releases，APP 所需的两个 Paddle Lite 模型随 `android/app/src/main/assets/models/` 提供；数据集为第三方许可（见致谢）。
 
 ## 快速开始 Quick Start
 
@@ -61,7 +61,7 @@ python web/app.py              # 浏览器自动打开 http://127.0.0.1:7862
 
 ```bash
 cd android
-# 模型文件（*.nb）从 Releases 下载后放入 app/src/main/assets/models/
+# APP 模型已随工程放在 app/src/main/assets/models/，如需替换再从 Releases 下载对应版本
 gradle assembleDebug           # 或用 Android Studio 打开构建
 ```
 
@@ -87,9 +87,9 @@ python tools/train.py -c configs/ppyoloe_plus_crn_s_100e_agripest.yml \
 
 ## 关键实证 Findings
 
-- **受控架构对照**：同数据同超参下 PicoDet-L → PP-YOLOE+_S **+5.2 mAP**，为全项目唯一超 bootstrap 噪声（±0.04）的模型侧变更；23.5M 的 M 档容量消融零增益——瓶颈在数据不在容量。
+- **架构对照**：PicoDet-L → PP-YOLOE+_S 提升 **+3.5 点(mAP50) / +5.2 点(mAP50:95)**，双指标均超 bootstrap 噪声（±0.04）；23.5M 的 M 档 3 倍容量仅 +0.3 / +0.5 点，落入噪声内——增加容量已无收益（容量饱和）。注：S 与 M 的训练轮数/batch/lr/多尺度不完全相同，该对照为工程选型参考，非严格受控实验。
 - **空图负样本增强**：训练集混入 15% 空图，健康叶误报 **1.8 → 0.5 个/图**。
-- **量化正反对照**：病虫 QAT INT8 体积 −74%、mAP 仅 −1.1；杂草 PTQ 灾难性崩坏（0.9646→0.209，两轮校准一致）——轻量检测头的解码路径对纯训练后量化敏感，**量化请走 QAT**。
+- **量化正反对照**：病虫 QAT INT8 体积 −74%，mAP50 −0.90 点 / mAP50:95 −1.07 点（近无损）；杂草 PTQ 灾难性崩坏（同一随机口径 0.9646→0.209，两轮校准一致；该口径含训练重叠，仅作相对对照）——轻量检测头的解码路径对纯训练后量化敏感，**量化请走 QAT**。
 - **置信度校准**：ECE 0.0546（N=235,889），≥0.80 档精确率 0.958——模型分数可直接作为业务阈值。
 
 ## 致谢与数据许可 Acknowledgements

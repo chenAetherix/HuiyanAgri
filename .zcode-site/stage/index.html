@@ -6,13 +6,13 @@
 <title>慧眼识农 · 农作物病虫害与棉田杂草识别</title>
 <meta name="description" content="慧眼识农提供农作物病虫害和棉田杂草的在线图片识别，公开模型评测、技术架构和复现资料。">
 <link rel="icon" type="image/png" href="assets/fieldmark.png">
-<link rel="stylesheet" href="assets/site.css?v=3">
+<link rel="stylesheet" href="assets/site.css?v=5">
 </head>
 <body>
 <a class="skip-link" href="#main">跳转到正文</a>
 <header><div class="topline"><div class="wrap topbar">
 <a class="brand" href="index.html"><img src="assets/fieldmark.png" width="34" height="34" alt=""><span><b>慧眼识农</b><small>HUIYAN AGRI</small></span></a>
-<nav aria-label="网站导航"><a href="index.html" aria-current="page">首页</a><a href="demo.html">在线识别</a><a href="results.html">实验结果</a><a href="figs.html">实验图表</a><a href="arch.html">模型架构</a><a href="testvis.html">检出示例</a><a href="tables.html">数据表</a><a href="crossdomain.html">跨域评测</a><a href="repro.html">训练与复现</a></nav>
+<nav aria-label="网站导航"><a href="demo.html">在线识别</a><a href="results.html">实验与评测</a><a href="arch.html">模型与复现</a><a href="https://github.com/chenAetherix/HuiyanAgri/releases/latest">下载 App</a></nav>
 </div></div></header>
 <main id="main">
 <div class="hero-band">
@@ -21,9 +21,10 @@
 <h1>慧眼识农<small>农作物病虫害与棉田杂草识别</small></h1>
 <p class="sub">上传一张田间照片，查看模型识别出的目标位置、类别和置信度。两套模型分别覆盖 14 类病虫害和 12 类棉田杂草。</p>
 <div class="btns">
-<a class="btn solid" href="demo.html">开始在线识别 →</a>
+<a class="btn solid" id="hero-primary" href="demo.html">开始在线识别 →</a>
 <a class="btn" href="results.html">查看评测结果</a>
 </div>
+<p class="hero-note" id="hero-note" hidden>在线识别服务暂未开启，可先下载安卓 App 离线识别。</p>
 </div>
 <figure class="hero-visual">
 <div class="hero-pair">
@@ -40,13 +41,18 @@
 </div>
 <div class="wrap toc">
 <h2>项目资料</h2>
+<h3>实验与评测</h3>
 <div class="toc-grid">
 <a href="results.html"><strong>实验结果</strong><span aria-hidden="true">→</span><small>测试成绩、量化结果与适用范围</small></a>
 <a href="figs.html"><strong>实验图表</strong><span aria-hidden="true">→</span><small>训练曲线、逐类精度和阈值对照</small></a>
 <a href="testvis.html"><strong>检出示例</strong><span aria-hidden="true">→</span><small>测试集中的 10 张真实检测结果</small></a>
-<a href="arch.html"><strong>模型架构</strong><span aria-hidden="true">→</span><small>两套模型的结构和推理流程</small></a>
 <a href="tables.html"><strong>数据表</strong><span aria-hidden="true">→</span><small>数据集、模型指标及 Word 表格</small></a>
 <a href="crossdomain.html"><strong>跨域评测</strong><span aria-hidden="true">→</span><small>棉田模型在 CWFID 胡萝卜田上的表现</small></a>
+</div>
+<h3>模型与复现</h3>
+<div class="toc-grid">
+<a href="arch.html"><strong>模型架构</strong><span aria-hidden="true">→</span><small>两套模型的结构和推理流程</small></a>
+<a href="repro.html"><strong>训练与复现</strong><span aria-hidden="true">→</span><small>训练配置、评测脚本和数据许可</small></a>
 </div>
 </div>
 </main>
@@ -57,5 +63,13 @@
 <p>代码以 MIT 许可发布 · 数据集与框架致谢见训练与复现页</p>
 </div>
 </footer>
+<script>
+fetch('/gradio_api/info').then(r => { if (!r.ok) throw Error(); }).catch(() => {
+  const a = document.getElementById('hero-primary');
+  a.href = 'https://github.com/chenAetherix/HuiyanAgri/releases/latest';
+  a.textContent = '下载安卓 App →';
+  document.getElementById('hero-note').hidden = false;
+});
+</script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 """农田有害生物一体化检测系统（病虫 14 类 + 杂草 12 类，双引擎 + 农事问答）。
 
 - 引擎 1 病虫害：PP-YOLOE-S-640（7.93M，val 部署口径 0.427/0.648），14 类
-- 引擎 2 杂草：PP-PicoDet-L-640（5.80M，test mAP50 0.9646），12 类棉田杂草
+- 引擎 2 杂草：PP-PicoDet-L-640（5.80M，分层 test mAP50 0.9156），12 类棉田杂草
 - 农事问答 Tab：智谱 GLM（需联网+API key，见环境变量 ZHIPU_API_KEY），内置 26 类知识库+检测联动
 两个模型独立训练、独立评测，本系统作为统一演示载体；检测全程离线，问答为在线增值服务。
 启动：python app.py，浏览器开 http://127.0.0.1:7862
@@ -386,8 +386,8 @@ with gr.Blocks(css=CSS, title="农田有害生物一体化检测系统") as demo
                 '<div class="stat-label">检测引擎（病虫 / 杂草）</div></div>')
         gr.HTML('<div class="stat-box"><div class="stat-num">0.648</div>'
                 '<div class="stat-label">病虫害引擎 mAP50（val 部署口径）</div></div>')
-        gr.HTML('<div class="stat-box"><div class="stat-num">0.965</div>'
-                '<div class="stat-label">杂草引擎 mAP50（test）</div></div>')
+        gr.HTML('<div class="stat-box"><div class="stat-num">0.9156</div>'
+                '<div class="stat-label">杂草引擎 mAP50（分层 test）</div></div>')
 
     with gr.Tabs():
         with gr.Tab("🔍 综合检测（一张图·双引擎）"):
@@ -409,7 +409,7 @@ with gr.Blocks(css=CSS, title="农田有害生物一体化检测系统") as demo
                 sorted((_BASE / "examples_pest").glob("*.jpg")) +
                 sorted((_BASE / "examples_weed").glob("*.jpg"))], inputs=inp0,
                 label="示例图片（前几张病虫害、后几张杂草）")
-            btn0.click(detect_unified, [inp0, thr0], [out0, out0h])
+            btn0.click(detect_unified, [inp0, thr0], [out0, out0h], api_name="detect_unified")
             thr0.release(detect_unified, [inp0, thr0], [out0, out0h])
         with gr.Tab("🐛 病虫害检测（14 类）"):
             with gr.Row():
@@ -474,9 +474,9 @@ with gr.Blocks(css=CSS, title="农田有害生物一体化检测系统") as demo
                         '<li>防治与用药建议仅供学习参考，实际生产请遵循当地植保部门指导</li>'
                         '<li>本 Tab 需联网并配置 API key；三个检测 Tab 仍完全离线运行</li></ul>')
 
-    btn1.click(detect, [inp1, thr1, gr.State("pest")], [out1, out1h])
+    btn1.click(detect, [inp1, thr1, gr.State("pest")], [out1, out1h], api_name="detect_pest")
     thr1.release(detect, [inp1, thr1, gr.State("pest")], [out1, out1h])
-    btn2.click(detect, [inp2, thr2, gr.State("weed")], [out2, out2h])
+    btn2.click(detect, [inp2, thr2, gr.State("weed")], [out2, out2h], api_name="detect_weed")
     thr2.release(detect, [inp2, thr2, gr.State("weed")], [out2, out2h])
     msg.submit(_chat_ask, [msg, chat], [msg, chat], queue=True)
     send.click(_chat_ask, [msg, chat], [msg, chat], queue=True)

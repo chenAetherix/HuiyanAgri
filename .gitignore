@@ -231,6 +231,10 @@ __marimo__/
 *.apk
 *.aar
 
+# APP 运行所需的两个已验证 Paddle Lite 模型
+!android/app/src/main/assets/models/
+!android/app/src/main/assets/models/*.nb
+
 # 训练/推理输出与临时
 output/
 export_qat/

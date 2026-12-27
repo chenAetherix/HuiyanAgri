@@ -6,14 +6,15 @@
 <title>实验结果 · 慧眼识农</title>
 <meta name="description" content="慧眼识农提供农作物病虫害和棉田杂草的在线图片识别，公开模型评测、技术架构和复现资料。">
 <link rel="icon" type="image/png" href="assets/fieldmark.png">
-<link rel="stylesheet" href="assets/site.css?v=3">
+<link rel="stylesheet" href="assets/site.css?v=5">
 </head>
 <body>
 <a class="skip-link" href="#main">跳转到正文</a>
 <header><div class="topline"><div class="wrap topbar">
 <a class="brand" href="index.html"><img src="assets/fieldmark.png" width="34" height="34" alt=""><span><b>慧眼识农</b><small>HUIYAN AGRI</small></span></a>
-<nav aria-label="网站导航"><a href="index.html">首页</a><a href="demo.html">在线识别</a><a href="results.html" aria-current="page">实验结果</a><a href="figs.html">实验图表</a><a href="arch.html">模型架构</a><a href="testvis.html">检出示例</a><a href="tables.html">数据表</a><a href="crossdomain.html">跨域评测</a><a href="repro.html">训练与复现</a></nav>
-</div></div></header>
+<nav aria-label="网站导航"><a href="demo.html">在线识别</a><a href="results.html" aria-current="page">实验与评测</a><a href="arch.html">模型与复现</a><a href="https://github.com/chenAetherix/HuiyanAgri/releases/latest">下载 App</a></nav>
+</div></div>
+<div class="subnav"><nav class="wrap" aria-label="实验与评测"><a href="results.html" aria-current="page">实验结果</a><a href="figs.html">实验图表</a><a href="testvis.html">检出示例</a><a href="tables.html">数据表</a><a href="crossdomain.html">跨域评测</a></nav></div></header>
 <main id="main">
 <section class="wrap" id="results">
 <h1>实验结果</h1>
@@ -21,14 +22,21 @@
 <p class="table-hint">表格可左右滑动查看完整数据 →</p>
 <table>
 <tr><th>模型</th><th>任务</th><th>Params(M)</th><th>GFLOPs</th><th>体积</th><th>mAP@0.50</th><th>mAP@0.50:0.95</th><th>CPU 延迟</th></tr>
-<tr class="hl"><td>PP-YOLOE+_S-640</td><td>病虫 14 类</td><td>7.93</td><td>24.4</td><td>30.3MB</td><td>0.648</td><td>0.427</td><td>0.214 s</td></tr>
+<tr class="hl"><td>PP-YOLOE+_S-640</td><td>病虫 14 类</td><td>7.93</td><td>16.3</td><td>30.3MB</td><td>0.648</td><td>0.427</td><td>0.214 s</td></tr>
 <tr><td>S-640 · INT8（QAT）</td><td>病虫 14 类</td><td>7.93</td><td>—</td><td>7.87MB（−74%）</td><td>0.639</td><td>0.416</td><td>—</td></tr>
-<tr><td>PP-PicoDet-L-640（分层）</td><td>杂草 12 类</td><td>5.81</td><td>17.3</td><td>22.54 MiB</td><td><b>0.9156</b></td><td>0.8382</td><td>0.046 s</td></tr>
+<tr><td>PP-PicoDet-L-640（分层）</td><td>杂草 12 类</td><td>5.81</td><td>16.5</td><td>22.54 MiB</td><td><b>0.9156</b></td><td>0.8382</td><td>0.046 s</td></tr>
 <tr><td>PicoDet-L · PTQ INT8（未采用）</td><td>杂草 12 类</td><td>5.81</td><td>—</td><td>6.76MB</td><td>0.209*</td><td>0.149*</td><td>0.766 s</td></tr>
 </table>
-<p class="sub-cap">病虫 FP32 与 QAT 两行是 val 部署链路；病虫 test 658 图为 mAP50 0.6480 / mAP50:95 0.4192，不能把表中 val 的 0.427 当成 test。GFLOPs 为部署静态图逐卷积统计（640×640），与官方 PaddleDetection PicoDet-L@640 = 16.81 同口径校验一致。杂草交付口径为<b>分层划分 test</b>（853 图，train/test 按类别分层、互斥）：mAP50 0.9156 / mAP50:95 0.8382。此前报的随机划分 0.9646 因与训练集约 540 张重叠（随机与分层是两套独立洗牌所致），<b>已撤下、不作独立成绩</b>。病虫 test 与原训练集有 52 张 pHash≤4 近重复（≤8 为 76 张），存在乐观偏差风险，幅度未量化。文献对照：CottonWeedDet12 官方 benchmark（YOLOWeeds 2023，官方划分 5 折）mAP50 区间 88.14%~95.22%，本工作分层 0.9156 落在区间内、与 YOLO-WL（92.3%）量级相当（划分不同，仅作量级参照）。表中 PTQ 一列带 * 者为同一随机口径的相对对照，仅用于说明“PTQ 崩坏”，其绝对值不作独立成绩。</p>
+<h2 class="sec" id="result-analysis">结果分析</h2>
+<h3>杂草检测：更严格的定位指标下仍有较好表现</h3>
+<p class="sub-cap">在 853 张分层测试图像上，杂草模型的 mAP@0.50 为 91.56%，mAP@0.50:0.95 为 83.82%。后者在多个更严格的框匹配阈值下评估，说明当前测试集上的表现不仅体现在较宽松的目标检出，也体现在定位质量上。这些数值是检测评测指标，不等同于每张图片的识别正确率；新地块、新设备下的表现还需另外验证。</p>
+<h3>病虫检测：总体分数背后存在明显的类别差异</h3>
+<p class="sub-cap">病虫模型在验证集上的 mAP@0.50 为 64.8%。分项评测中，害虫子集为 93.2%，病害子集为 49.2%，说明总体均值掩盖了类别与数据来源之间的差异。后续更值得优先补充病害样本、复核相似病斑的混淆情况，并在新采集图像上验证，避免把总体分数当成所有类别都具有相同的识别能力。</p>
+<h3>量化部署：压缩收益需要与精度损失一起考虑</h3>
+<p class="sub-cap">同一验证集部署链路下，病虫 QAT 模型由 30.3 MB 缩小到 7.87 MB，体积减少约 74%；mAP@0.50 下降约 0.90 个百分点，mAP@0.50:0.95 下降约 1.07 个百分点。它提供了更小的模型文件，实际提速仍取决于设备与推理后端。杂草 PTQ 在既有对照中出现明显精度损失，因此当前采用 FP32 部署。表中带 * 的 PTQ 数值来自另一划分的量化对照，不能与分层测试成绩直接计算降幅。</p>
+<p class="sub-cap"><small>读表说明：病虫 FP32 / QAT 为验证集部署结果，杂草主结果为分层测试集结果，两项任务不作横向排名。病虫 0.214 s 为全链路耗时，杂草 0.046 s 为纯推理耗时，不能据此直接计算速度倍数。</small></p>
 </section>
-<nav class="page-steps" aria-label="章节切换"><a href="index.html">← 首页</a><a href="figs.html">实验图表 →</a></nav>
+<nav class="page-steps" aria-label="章节切换"><a href="demo.html">← 在线识别</a><a href="figs.html">实验图表 →</a></nav>
 </main>
 <footer>
 <div class="wrap">
